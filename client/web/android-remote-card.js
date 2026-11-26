@@ -40,6 +40,7 @@ class AndroidRemoteCard extends HTMLElement {
   _cellButtonPressBg = '#6a6a6a';
   _sensorChartFg = '#ff9800';
   _sensorChartBg = '#ff980021';
+  _sensorMiddlePoint = '0.35'
   _OVERRIDE_NORMAL_MODE = 'normal_mode';
   _OVERRIDE_ALTERNATIVE_MODE = 'alt_mode';
   _OVERRIDE_SWITCH_SIDE_PANEL = 'switch_side';
@@ -153,6 +154,9 @@ class AndroidRemoteCard extends HTMLElement {
   }
   getSensorLineColor(sensor) {
     return sensor?.["line_color"];
+  }
+  getSensorMiddlePoint(sensor) {
+    return sensor?.["middle_point"];
   }
   getSensorAreaColor(sensor) {
     return sensor?.["area_color"];
@@ -2097,10 +2101,11 @@ class AndroidRemoteCard extends HTMLElement {
       const sensorLabelConfig = this.getSensorLabel(currentSensor);
       const sensorLineColor = this.getSensorLineColor(currentSensor) ?? this._sensorChartFg;
       const sensorAreaColor = this.getSensorAreaColor(currentSensor) ?? this._sensorChartBg;
+      const sensorMiddlePoint = this.getSensorMiddlePoint(currentSensor) ?? this._sensorMiddlePoint;
       const sensorEntity = sensorEntityId ? this._eventManager.getHassEntity(sensorEntityId) : null;
 
       // Start updating sensor chart asynchronously
-      this.updateSensorChart(sensorEntityId, sensorLineColor, sensorAreaColor);
+      this.updateSensorChart(sensorEntityId, sensorLineColor, sensorAreaColor, sensorMiddlePoint);
 
       // Set updated sensorsBtn label
       if (sensorLabel) {
@@ -2120,7 +2125,7 @@ class AndroidRemoteCard extends HTMLElement {
     }
   }
 
-  updateSensorChart(sensorEntityId, sensorLineColor, sensorAreaColor) {
+  updateSensorChart(sensorEntityId, sensorLineColor, sensorAreaColor, sensorMiddlePoint) {
     const chartArea = this._elements.sensorsBtnChartArea;
     const chartLine = this._elements.sensorsBtnChartLine;
 
@@ -2149,13 +2154,14 @@ class AndroidRemoteCard extends HTMLElement {
     const historyHours = 24;
     const historyEnd = targetEnd;
     const historyStart = this.getHistoryStartFrom(historyEnd, historyHours);
+    const middlePoint = sensorMiddlePoint;
     this.getSensorHistory(sensorEntityId, historyStart, historyEnd)?.then((response) => {
       // Ignore outdated asynchronous request
       if (requestId !== this._sensorHistoryRequestId) return;
 
       // Treat up-to-date asynchronous request response
       const history = response?.[0] || [];
-      this.drawSensorChart(chartArea, chartLine, history, historyStart, historyEnd);
+      this.drawSensorChart(chartArea, chartLine, history, historyStart, historyEnd, middlePoint);
     });
   }
 
@@ -2172,7 +2178,7 @@ class AndroidRemoteCard extends HTMLElement {
     return this._eventManager.callApiGet(path, args);
   }
 
-  drawSensorChart(chartArea, chartLine, history, historyStart, historyEnd) {
+  drawSensorChart(chartArea, chartLine, history, historyStart, historyEnd, middlePoint) {
     
     // Create clean history entries sorted by ascending time [{ time: timestamp coordinate, value: state numeric value }, ...]
     const allHistoryEntries = history
@@ -2225,8 +2231,7 @@ class AndroidRemoteCard extends HTMLElement {
     }
 
     // Calculate HA-compatible coordinates.
-    const middlePosition = 0.35;
-    const { points, yAxisOrigin } = this.getHASensorCoordinates(chartEntries, historyStart, historyEnd, middlePosition);
+    const { points, yAxisOrigin } = this.getHASensorCoordinates(chartEntries, historyStart, historyEnd, middlePoint);
 
     // Draw smooth curve using HA-style quadratic Bézier path.
     const path = this.createSmoothHASensorPath(points);
@@ -2660,7 +2665,7 @@ class AndroidRemoteCard extends HTMLElement {
 
   doCreateSensors() {
     // Create all sensors from user-defined configuration (servers independant)
-    // sensor as no visual: it is only some fancy config object
+    // sensor has no visual: it is only some fancy config object
     let position = 1;
     for (const [sensorId, sensorConfig] of Object.entries(this.getSensorsConfig())) {
       const sensor = {
@@ -2669,6 +2674,7 @@ class AndroidRemoteCard extends HTMLElement {
         "entity_id": sensorConfig['entity'],
         "label": sensorConfig['label'],
         "line_color": sensorConfig['line_color'],
+        "middle_point": sensorConfig['middle_point'],
         "area_color": sensorConfig['area_color'],
       };
       this.getSensors().push(sensor);
