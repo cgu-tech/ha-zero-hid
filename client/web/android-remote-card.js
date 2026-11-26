@@ -2225,7 +2225,8 @@ class AndroidRemoteCard extends HTMLElement {
     }
 
     // Calculate HA-compatible coordinates.
-    const { points, yAxisOrigin } = this.getHASensorCoordinates(chartEntries, historyStart, historyEnd);
+    const middlePosition = 0.35;
+    const { points, yAxisOrigin } = this.getHASensorCoordinates(chartEntries, historyStart, historyEnd, middlePosition);
 
     // Draw smooth curve using HA-style quadratic Bézier path.
     const path = this.createSmoothHASensorPath(points);
@@ -2304,9 +2305,10 @@ class AndroidRemoteCard extends HTMLElement {
     return snapped;
   }
 
-  getHASensorCoordinates(entries, historyStart, historyEnd) {
+  getHASensorCoordinates(entries, historyStart, historyEnd, middlePosition) {
     const width = 100;
     const height = 100;
+    const verticalPadding = 0;
 
     if (!entries.length) {
       return {
@@ -2315,37 +2317,46 @@ class AndroidRemoteCard extends HTMLElement {
       };
     }
 
+    // Find sensor value range.
     let minValue = entries[0].value;
     let maxValue = entries[0].value;
 
     for (const entry of entries) {
       if (entry.value < minValue) minValue = entry.value;
-      else if (entry.value > maxValue) maxValue = entry.value;
+      if (entry.value > maxValue) maxValue = entry.value;
     }
   
-    // HA adds 10% vertical margins.
-    const rangeY = maxValue - minValue || minValue * 0.1;
+    // Adds 10% vertical margins.
+    const rangeY = maxValue - minValue || Math.abs(minValue) * 0.1 || 1;
 
-    maxValue += rangeY * 0.1;
     minValue -= rangeY * 0.1;
+    maxValue += rangeY * 0.1;
 
-    let yAxisOrigin = height;
+    // Middle sensor value.
+    const middleValue = (minValue + maxValue) / 2;
 
-    if (maxValue < 0) {
-      maxValue = Math.min(0, maxValue);
-      yAxisOrigin = 0;
-    } else if (minValue < 0) {
-      yAxisOrigin = (maxValue / (maxValue - minValue || 1)) * height;
-    } else {
-      minValue = Math.max(0, minValue);
-    }
+    // Clamp desired middle position.
+    const position = Math.max(0, Math.min(1, middlePosition));
+    const middleY = height * position;
 
-    const yRange = maxValue - minValue || 1;
+    // Available vertical space above and below middle.
+    const availableTop = Math.max(0, middleY - verticalPadding);
+    const availableBottom = Math.max(0, height - middleY - verticalPadding);
+
+    // Available sensor value range above and below middle.
+    const valueRangeTop = middleValue - minValue;
+    const valueRangeBottom = maxValue - middleValue;
+
+    // Calculate the largest uniform scale that fits both sides.
+    const scaleTop = valueRangeTop > 0 ? availableTop / valueRangeTop : Infinity;
+    const scaleBottom = valueRangeBottom > 0 ? availableBottom / valueRangeBottom : Infinity;
+
+    const scaleY = Math.min(scaleTop, scaleBottom);
     const timeRange = historyEnd.getTime() - historyStart.getTime() || 1;
 
     const points = entries.map(entry => ({
       x: ((entry.time - historyStart.getTime()) / timeRange) * width,
-      y: height - ((entry.value - minValue) / yRange) * height
+      y: middleY - (entry.value - middleValue) * scaleY
     }));
 
     // Extend the first known value to the left edge.
@@ -2366,7 +2377,7 @@ class AndroidRemoteCard extends HTMLElement {
 
     return {
       points,
-      yAxisOrigin
+      yAxisOrigin: height
     };
   }
 
