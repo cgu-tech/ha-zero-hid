@@ -88,6 +88,18 @@ class SelectableListCard extends HTMLElement {
     if (this.getLogger().isDebugEnabled()) console.debug(...this.getLogger().debug("adoptedCallback()"));
   }
 
+  getItemsConfig() {
+    return this._layoutManager.getFromConfigOrDefaultConfig("items");
+  }
+
+  getList() {
+    return this._elements.list;
+  }
+
+  getItems() {
+    return this._elements.items;
+  }
+
   // jobs
   doCheckConfig() {
     this._layoutManager.checkConfiguredLayout();
@@ -319,29 +331,148 @@ class SelectableListCard extends HTMLElement {
     // Clear previous listeners
     this._eventManager.clearListeners("layoutContainer");
 
-    // Reset rows elements (if any)
-    this._elements.rows = [];
+    // Reset list elements (if any)
+    this._elements.list.replaceChildren();
+    this._elements.items = [];
 
     // Reset attached layout
     this._layoutManager.resetAttachedLayout();
   }
 
   doCreateLayout() {
-
     // Mark configured layout as attached
     this._layoutManager.configuredLayoutAttached();
 
-    // Create rows
-    for (const rowConfig of this._layoutManager.getLayout().rows) {
-      const row = this.doRow(rowConfig);
-      this.doStyleRow();
-      this.doAttachRow(row);
-      this.doQueryRowElements();
-      this.doListenRow();
+    if (!this.getItemsConfig() || this.getItemsConfig().length === 0) {
+      const noItemPlaceholder = this.doNoItemPlaceholder();
+      this.doStyleNoItemPlaceholder(noItemPlaceholder);
+      this.doAttachNoItemPlaceholder(noItemPlaceholder);
+      this.doQueryNoItemPlaceholderElements(noItemPlaceholder);
+      this.doListenNoItemPlaceholder(noItemPlaceholder);
+    } else {
+      for (const [itemConfigIndex, itemConfig] of (this.getItemsConfig() ?? []).entries()) {
+        const item = this.doItem(itemConfigIndex, itemConfig);
+        this.doStyleItem(item);
+        this.doAttachItem(item);
+        this.doQueryItemElements(item);
+        this.doListenItem(item);
+      }
     }
+  }
 
-    // Setup three-states-toggle foldables
-    this.setupFoldable();
+  doNoItemPlaceholder() {
+    const noItemPlaceholder = document.createElement("div");
+    noItemPlaceholder.className = "selectable-list-empty";
+    noItemPlaceholder.textContent = "No entries";
+    return noItemPlaceholder;
+  }
+  doStyleNoItemPlaceholder(noItemPlaceholder) {
+    // Nothing to do
+  }
+  doAttachNoItemPlaceholder(noItemPlaceholder) {
+    this.getList().appendChild(noItemPlaceholder);
+  }
+  doQueryNoItemPlaceholderElements(noItemPlaceholder) {
+    // Nothing to do
+  }
+  doListenNoItemPlaceholder(noItemPlaceholder) {
+    // Nothing to do
+  }
+
+  doItem(itemConfigIndex, itemConfig) {
+    const item = document.createElement("div");
+    this.getItems().push(item);
+    item.classList.add('selectable-list-row');
+    if (itemConfig['selected']) item.classList.add("selected");
+
+    // Checkbox
+    const chckBox = document.createElement("input");
+    chckBox.type = "checkbox";
+    chckBox.className = "selectable-list-checkbox";
+    chckBox.checked = selected;
+
+    // Name
+    const name = document.createElement("span");
+    name.className = "selectable-list-name";
+    name.textContent = item.name ?? "";
+
+    // Edit
+    const edit = this.doCreateAction(
+      "edit",
+      "Edit entry",
+      `
+        <svg viewBox="0 0 24 24">
+          <path d="M12 20h9"/>
+          <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/>
+        </svg>
+      `
+    );
+
+    // Delete
+    const remove = this.doCreateAction(
+      "delete",
+      "Delete entry",
+      `
+        <svg viewBox="0 0 24 24">
+          <path d="M3 6h18"/>
+          <path d="M8 6V4h8v2"/>
+          <path d="m19 6-1 14H6L5 6"/>
+          <path d="M10 11v5"/>
+          <path d="M14 11v5"/>
+        </svg>
+      `
+    );
+    item.append(chckBox, name, edit, remove);
+    
+    // To remove
+    item.dataset.id = item.id;
+    const selected = this._selectedIds.has(item.id);
+    return item;
+  }
+  doStyleItem(item) {
+    // Nothing to do
+  }
+  doAttachItem(item) {
+    this.getList().appendChild(item);
+  }
+  doQueryItemElements(item) {
+    // Nothing to do
+  }
+  doListenItem(item) {
+
+    this.doListenElement(chckBox, "change", () => {
+      if (chckBox.checked) {
+        this._selectedIds.add(item.id);
+      } else {
+        this._selectedIds.delete(item.id);
+      }
+      item.classList.toggle("selected", chckBox.checked);
+      this.fireSelectionChanged();
+    });
+
+    this.doListenElement(edit, "click", () => { this.fireEvent("edit", item) });
+
+    this.doListenElement(remove, "click", () => {
+      this.fireEvent("delete", item);
+    });
+
+    this._eventManager.addButtonListeners("layoutContainer", btn, 
+      {
+        [this._eventManager.constructor._BUTTON_CALLBACK_PRESS]: this.onButtonPress.bind(this),
+        [this._eventManager.constructor._BUTTON_CALLBACK_ABORT_PRESS]: this.onButtonAbortPress.bind(this),
+        [this._eventManager.constructor._BUTTON_CALLBACK_RELEASE]: this.onButtonRelease.bind(this)
+      }
+    );
+  }
+
+  doCreateAction(action, title, html) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = `selectable-list-action ${action}`;
+    button.title = title;
+    button.setAttribute("aria-label", title);
+    button.innerHTML = html;
+    return button;
   }
 
   setItems(items) {
@@ -351,11 +482,7 @@ class SelectableListCard extends HTMLElement {
     this._selectedIds = new Set(
       [...this._selectedIds].filter(id => validIds.has(id))
     );
-    this.doUpdateItems();
-  }
-
-  getItems() {
-    return this._items;
+    this.doUpdateLayout();
   }
 
   getSelectedItems() {
@@ -371,7 +498,7 @@ class SelectableListCard extends HTMLElement {
         this._selectedIds.add(item.id);
       });
     }
-    this.doUpdateItems();
+    this.doUpdateLayout();
     this.fireSelectionChanged();
   }
 
@@ -379,14 +506,8 @@ class SelectableListCard extends HTMLElement {
     this.selectAll(false);
   }
 
-  // =========================================
-  // Home Assistant card API
-  // =========================================
   getCardSize() {
     return Math.max(1, this._items.length);
-  }
-  static getConfigElement() {
-    return null;
   }
   static getStubConfig() {
     return {
@@ -410,112 +531,16 @@ class SelectableListCard extends HTMLElement {
   // =========================================
   // Rendering
   // =========================================
-  doUpdateItems() {
-    const list = this._elements.list;
-    list.replaceChildren();
-    if (this._items.length === 0) {
-      const empty = document.createElement("div");
-      empty.className = "selectable-list-empty";
-      empty.textContent = "No entries";
-      list.appendChild(empty);
-      return;
-    }
-    for (const item of this._items) {
-      list.appendChild(this.doCreateItem(item));
-    }
-  }
-  doCreateItem(item) {
-    const row = document.createElement("div");
-    row.className = "selectable-list-row";
-    row.dataset.id = item.id;
-    const selected = this._selectedIds.has(item.id);
-    if (selected) {
-      row.classList.add("selected");
-    }
-    // Checkbox
-    const checkbox = document.createElement("input");
-    checkbox.type = "checkbox";
-    checkbox.className = "selectable-list-checkbox";
-    checkbox.checked = selected;
-    this.doListenElement(checkbox, "change", () => {
-      if (checkbox.checked) {
-        this._selectedIds.add(item.id);
-      } else {
-        this._selectedIds.delete(item.id);
-      }
-      row.classList.toggle("selected", checkbox.checked);
-      this.fireSelectionChanged();
-    });
-    // Name
-    const name = document.createElement("span");
-    name.className = "selectable-list-name";
-    name.textContent = item.name ?? "";
-    // Edit
-    const edit = this.doCreateAction(
-      "edit",
-      "Edit entry",
-      `
-        <svg viewBox="0 0 24 24">
-          <path d="M12 20h9"/>
-          <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/>
-        </svg>
-      `
-    );
-    this.doListenElement(edit, "click", () => {
-      this.fireEvent("edit", item);
-    });
-    // Delete
-    const remove = this.doCreateAction(
-      "delete",
-      "Delete entry",
-      `
-        <svg viewBox="0 0 24 24">
-          <path d="M3 6h18"/>
-          <path d="M8 6V4h8v2"/>
-          <path d="m19 6-1 14H6L5 6"/>
-          <path d="M10 11v5"/>
-          <path d="M14 11v5"/>
-        </svg>
-      `
-    );
-    this.doListenElement(remove, "click", () => {
-      this.fireEvent("delete", item);
-    });
-    row.append(
-      checkbox,
-      name,
-      edit,
-      remove
-    );
-    return row;
-  }
-  doCreateAction(action, title, html) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = `selectable-list-action ${action}`;
-    button.title = title;
-    button.setAttribute("aria-label", title);
-    button.innerHTML = html;
-    return button;
-  }
+
   // =========================================
   // Custom events
   // =========================================
   fireEvent(type, detail = {}) {
-    this.dispatchEvent(
-      new CustomEvent(type, {
-        detail,
-        bubbles: true,
-        composed: true
-      })
-    );
+    this._eventManager.triggerHaosEvent(this, type, detail);
   }
 
   fireSelectionChanged() {
-    this.fireEvent(
-      "selection-changed",
-      this.getSelectedItems()
-    );
+    this.fireEvent("selection-changed", this.getSelectedItems());
   }
 
 }
