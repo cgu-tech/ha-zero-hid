@@ -2156,7 +2156,7 @@ class AndroidRemoteCard extends HTMLElement {
     const historyEnd = targetEnd;
     const historyStart = this.getHistoryStartFrom(historyEnd, historyHours);
     const middlePoint = sensorMiddlePoint;
-    const sensorFallback = Number.isFinite(sensorValue) ? sensorValue : null;
+    const sensorFallback = Number.isFinite(Number(sensorValue)) ? Number(sensorValue) : null;
 
     this.getSensorHistory(sensorEntityId, historyStart, historyEnd)?.then((response) => {
       // Ignore outdated asynchronous request
