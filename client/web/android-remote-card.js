@@ -2237,7 +2237,7 @@ class AndroidRemoteCard extends HTMLElement {
         );
         const y = points[0].y;
         chartLine.setAttribute("d", `M 0,${y} L 100,${y}`);
-        chartArea.setAttribute("d", "");
+        chartArea.setAttribute("d", `M 0,${y} L 100,${y} L 100,${yAxisOrigin} L 0,${yAxisOrigin} Z`);
       } else {
         chartLine.setAttribute("d", "");
         chartArea.setAttribute("d", "");
