@@ -155,6 +155,9 @@ class AndroidRemoteCard extends HTMLElement {
   getSensorIconUrl(sensor) {
     return sensor?.["icon_url"];
   }
+  getSensorIconGap(sensor) {
+    return sensor?.["icon_gap"];
+  }
   getSensorLineColor(sensor) {
     return sensor?.["line_color"];
   }
@@ -1044,7 +1047,6 @@ class AndroidRemoteCard extends HTMLElement {
         display: inline-flex;
         align-items: baseline;
         justify-content: center;
-        gap: 0.2em;
         font-size: clamp(1px, 26cqw, 24px);
         font-weight: normal;
         line-height: 1.25;
@@ -1088,6 +1090,7 @@ class AndroidRemoteCard extends HTMLElement {
         font-weight: normal;
         white-space: nowrap;
         opacity: 0.9;
+        margin-left: 0.2em;
       }
       text {
         font-family: sans-serif;
@@ -2121,13 +2124,10 @@ class AndroidRemoteCard extends HTMLElement {
       // Retrieve HA entity when available
       const currentSensor = this.getCurrentSensor();
       const sensorEntityId = this.getSensorEntityId(currentSensor);
-      const sensorLabelConfig = this.getSensorLabel(currentSensor);
       const sensorLineColor = this.getSensorLineColor(currentSensor) ?? this._sensorChartFg;
       const sensorAreaColor = this.getSensorAreaColor(currentSensor) ?? this._sensorChartBg;
       const sensorMiddlePoint = this.getSensorMiddlePoint(currentSensor) ?? this._sensorMiddlePoint;
       const sensorEntity = sensorEntityId ? this._eventManager.getHassEntity(sensorEntityId) : null;
-      const sensorIconUrl = this.getSensorIconUrl(currentSensor);
-      const sensorIconHtml = sensorIconUrl ? this.getCellImageHtml(sensorIconUrl) : '';
       const sensorValue = sensorEntity?.state;
 
       // Start updating sensor chart asynchronously
@@ -2135,12 +2135,17 @@ class AndroidRemoteCard extends HTMLElement {
 
       // Set updated sensorsBtn label
       if (sensorLabel) {
+        const sensorLabelConfig = this.getSensorLabel(currentSensor);
         sensorLabel.textContent = sensorLabelConfig ?? (sensorEntity?.attributes?.friendly_name ?? (sensorEntityId ?? "-"));
       }
 
       // Set updated sensorsBtn value (icon + number + unit)
       if (sensorValueIcon) {
+        const sensorIconUrl = this.getSensorIconUrl(currentSensor);
+        const sensorIconHtml = sensorIconUrl ? this.getCellImageHtml(sensorIconUrl) : '';
+        const sensorIconGap = this.getSensorIconGap(currentSensor) ?? '';
         sensorValueIcon.innerHTML = sensorIconHtml;
+        sensorValueIcon.style.padding = sensorIconGap;
       }
 
       if (sensorValueNumber) {
@@ -2714,6 +2719,7 @@ class AndroidRemoteCard extends HTMLElement {
         "entity_id": sensorConfig['entity'],
         "label": sensorConfig['label'],
         "icon_url": sensorConfig['icon_url'],
+        "icon_gap": sensorConfig['icon_gap'],
         "line_color": sensorConfig['line_color'],
         "middle_point": sensorConfig['middle_point'],
         "area_color": sensorConfig['area_color'],
