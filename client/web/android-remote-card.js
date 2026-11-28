@@ -1078,7 +1078,7 @@ class AndroidRemoteCard extends HTMLElement {
         width: 100%;
         height: 100%;
         fill: var(--side-cell-button-fg);
-        stroke: var(--side-cell-button-fg);
+        stroke: none;
       }
       .sensor-icon:empty {
         display: none;
