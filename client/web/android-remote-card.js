@@ -2229,20 +2229,17 @@ class AndroidRemoteCard extends HTMLElement {
 
     if (chartEntries.length === 0) {
       if (Number.isFinite(sensorFallback)) {
-        const { points } = this.getHASensorCoordinates(
-          [{ time: historyEnd.getTime(), value: sensorFallback }],
-          historyStart,
-          historyEnd,
-          middlePoint
-        );
+        const fallbackChartEntries = [{ time: historyEnd.getTime(), value: sensorFallback }];
+        const { points, yAxisOrigin } = this.getHASensorCoordinates(fallbackChartEntries, historyStart, historyEnd, middlePoint);
         const y = points[0].y;
         chartLine.setAttribute("d", `M 0,${y} L 100,${y}`);
         chartArea.setAttribute("d", `M 0,${y} L 100,${y} L 100,${yAxisOrigin} L 0,${yAxisOrigin} Z`);
+        return;
       } else {
         chartLine.setAttribute("d", "");
         chartArea.setAttribute("d", "");
+        return;
       }
-      return;
     }
 
     // Calculate HA-compatible coordinates.
