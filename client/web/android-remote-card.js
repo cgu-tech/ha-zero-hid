@@ -152,6 +152,9 @@ class AndroidRemoteCard extends HTMLElement {
   getSensorLabel(sensor) {
     return sensor?.["label"];
   }
+  getSensorIconUrl(sensor) {
+    return sensor?.["icon_url"];
+  }
   getSensorLineColor(sensor) {
     return sensor?.["line_color"];
   }
@@ -1059,6 +1062,21 @@ class AndroidRemoteCard extends HTMLElement {
           1px 0 0 var(--cell-button-bg),
           -1px 0 0 var(--cell-button-bg);
       }
+      .sensor-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 0.85em;
+        height: 0.85em;
+        flex: 0 0 auto;
+        line-height: 1;
+        color: inherit;
+      }
+      .sensor-icon svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
       .sensor-number {
         white-space: nowrap;
       }
@@ -1485,6 +1503,7 @@ class AndroidRemoteCard extends HTMLElement {
       this._elements.sensorsBtn = sensorsBtn;
       this._elements.sensorsBtnLabel = sensorsBtn.querySelector(".sensor-label");
       const sensorsBtnValue = sensorsBtn.querySelector(".sensor-value");
+      this._elements.sensorsBtnIcon = sensorsBtn.querySelector(".sensor-icon");
       this._elements.sensorsBtnNumber = sensorsBtnValue.querySelector(".sensor-number");
       this._elements.sensorsBtnUnit = sensorsBtnValue.querySelector(".sensor-unit");
       this._elements.sensorsBtnChartArea = sensorsBtn.querySelector(".sensor-chart-area");
@@ -2092,6 +2111,7 @@ class AndroidRemoteCard extends HTMLElement {
       
       // Retrieve sensorsBtn value and label HTML element
       const sensorLabel = this._elements.sensorsBtnLabel;
+      const sensorValueIcon = this._elements.sensorsBtnIcon;
       const sensorValueNumber = this._elements.sensorsBtnNumber;
       const sensorValueUnit = this._elements.sensorsBtnUnit;
 
@@ -2103,6 +2123,8 @@ class AndroidRemoteCard extends HTMLElement {
       const sensorAreaColor = this.getSensorAreaColor(currentSensor) ?? this._sensorChartBg;
       const sensorMiddlePoint = this.getSensorMiddlePoint(currentSensor) ?? this._sensorMiddlePoint;
       const sensorEntity = sensorEntityId ? this._eventManager.getHassEntity(sensorEntityId) : null;
+      const sensorIconUrl = this.getSensorIconUrl(currentSensor);
+      const sensorIconHtml = sensorIconUrl ? this.getCellImageHtml(sensorIconUrl) : '';
       const sensorValue = sensorEntity?.state;
 
       // Start updating sensor chart asynchronously
@@ -2113,7 +2135,11 @@ class AndroidRemoteCard extends HTMLElement {
         sensorLabel.textContent = sensorLabelConfig ?? (sensorEntity?.attributes?.friendly_name ?? (sensorEntityId ?? "-"));
       }
 
-      // Set updated sensorsBtn value (number + unit)
+      // Set updated sensorsBtn value (icon + number + unit)
+      if (sensorValueIcon) {
+        sensorIconElement.innerHTML = sensorIconHtml;
+      }
+
       if (sensorValueNumber) {
         const sensorNumber = sensorValue ?? "--";
         sensorValueNumber.textContent = `${sensorNumber}`;
