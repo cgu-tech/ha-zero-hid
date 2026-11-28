@@ -2103,9 +2103,10 @@ class AndroidRemoteCard extends HTMLElement {
       const sensorAreaColor = this.getSensorAreaColor(currentSensor) ?? this._sensorChartBg;
       const sensorMiddlePoint = this.getSensorMiddlePoint(currentSensor) ?? this._sensorMiddlePoint;
       const sensorEntity = sensorEntityId ? this._eventManager.getHassEntity(sensorEntityId) : null;
+      const sensorValue = sensorEntity?.state;
 
       // Start updating sensor chart asynchronously
-      this.updateSensorChart(sensorEntityId, sensorLineColor, sensorAreaColor, sensorMiddlePoint, sensorNumber);
+      this.updateSensorChart(sensorEntityId, sensorLineColor, sensorAreaColor, sensorMiddlePoint, sensorValue);
 
       // Set updated sensorsBtn label
       if (sensorLabel) {
@@ -2114,7 +2115,7 @@ class AndroidRemoteCard extends HTMLElement {
 
       // Set updated sensorsBtn value (number + unit)
       if (sensorValueNumber) {
-        const sensorNumber = sensorEntity?.state ?? "--";
+        const sensorNumber = sensorValue ?? "--";
         sensorValueNumber.textContent = `${sensorNumber}`;
       }
 
@@ -2125,7 +2126,7 @@ class AndroidRemoteCard extends HTMLElement {
     }
   }
 
-  updateSensorChart(sensorEntityId, sensorLineColor, sensorAreaColor, sensorMiddlePoint, sensorNumber) {
+  updateSensorChart(sensorEntityId, sensorLineColor, sensorAreaColor, sensorMiddlePoint, sensorValue) {
     const chartArea = this._elements.sensorsBtnChartArea;
     const chartLine = this._elements.sensorsBtnChartLine;
 
@@ -2155,7 +2156,7 @@ class AndroidRemoteCard extends HTMLElement {
     const historyEnd = targetEnd;
     const historyStart = this.getHistoryStartFrom(historyEnd, historyHours);
     const middlePoint = sensorMiddlePoint;
-    const sensorFallbackValue = Number.isFinite(sensorNumber) ? sensorNumber : null;
+    const sensorFallback = Number.isFinite(sensorValue) ? sensorValue : null;
 
     this.getSensorHistory(sensorEntityId, historyStart, historyEnd)?.then((response) => {
       // Ignore outdated asynchronous request
@@ -2163,7 +2164,7 @@ class AndroidRemoteCard extends HTMLElement {
 
       // Treat up-to-date asynchronous request response
       const history = response?.[0] || [];
-      this.drawSensorChart(chartArea, chartLine, history, historyStart, historyEnd, middlePoint, sensorFallbackValue);
+      this.drawSensorChart(chartArea, chartLine, history, historyStart, historyEnd, middlePoint, sensorFallback);
     });
   }
 
@@ -2180,7 +2181,7 @@ class AndroidRemoteCard extends HTMLElement {
     return this._eventManager.callApiGet(path, args);
   }
 
-  drawSensorChart(chartArea, chartLine, history, historyStart, historyEnd, middlePoint, sensorFallbackValue) {
+  drawSensorChart(chartArea, chartLine, history, historyStart, historyEnd, middlePoint, sensorFallback) {
     
     // Create clean history entries sorted by ascending time [{ time: timestamp coordinate, value: state numeric value }, ...]
     const allHistoryEntries = history
@@ -2227,9 +2228,9 @@ class AndroidRemoteCard extends HTMLElement {
     const chartEntries = this.downsampleHASensorHistory(historyEntries, maxDetails);
 
     if (chartEntries.length === 0) {
-      if (Number.isFinite(sensorFallbackValue)) {
+      if (Number.isFinite(sensorFallback)) {
         const { points } = this.getHASensorCoordinates(
-          [{ time: historyEnd.getTime(), value: sensorFallbackValue }],
+          [{ time: historyEnd.getTime(), value: sensorFallback }],
           historyStart,
           historyEnd,
           middlePoint
