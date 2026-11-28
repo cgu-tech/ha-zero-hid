@@ -2225,16 +2225,19 @@ class AndroidRemoteCard extends HTMLElement {
     const maxDetails = Math.max(10, historyHours);
 
     // Apply HA-compatible time aggregation.
-    const normalChartEntries = this.downsampleHASensorHistory(historyEntries, maxDetails);
-    const chartEntries = normalChartEntries ?? (
-        Number.isFinite(sensorFallback) ? 
-            [{ time: historyEnd.getTime(), value: sensorFallback }] : 
-            []
-    );
+    const chartEntries = this.downsampleHASensorHistory(historyEntries, maxDetails);
 
     if (chartEntries.length === 0) {
-      chartLine.setAttribute("d", "");
-      chartArea.setAttribute("d", "");
+      if (Number.isFinite(sensorFallback)) {
+        const fallbackChartEntries = [{ time: historyEnd.getTime(), value: sensorFallback }];
+        const { points, yAxisOrigin } = this.getHASensorCoordinates(fallbackChartEntries, historyStart, historyEnd, middlePoint);
+        const y = points[0].y;
+        chartLine.setAttribute("d", `M 0,${y} L 100,${y}`);
+        chartArea.setAttribute("d", `M 0,${y} L 100,${y} L 100,${yAxisOrigin} L 0,${yAxisOrigin} Z`);
+      } else {
+        chartLine.setAttribute("d", "");
+        chartArea.setAttribute("d", "");
+      }
       return;
     }
 
