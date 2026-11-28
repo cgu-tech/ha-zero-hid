@@ -2137,7 +2137,7 @@ class AndroidRemoteCard extends HTMLElement {
 
       // Set updated sensorsBtn value (icon + number + unit)
       if (sensorValueIcon) {
-        sensorIconElement.innerHTML = sensorIconHtml;
+        sensorValueIcon.innerHTML = sensorIconHtml;
       }
 
       if (sensorValueNumber) {
