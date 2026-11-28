@@ -2227,9 +2227,9 @@ class AndroidRemoteCard extends HTMLElement {
     const chartEntries = this.downsampleHASensorHistory(historyEntries, maxDetails);
 
     if (chartEntries.length === 0) {
-      if (Number.isFinite(sensorNumber)) {
+      if (Number.isFinite(sensorFallbackValue)) {
         const { points } = this.getHASensorCoordinates(
-          [{ time: historyEnd.getTime(), value: sensorNumber }],
+          [{ time: historyEnd.getTime(), value: sensorFallbackValue }],
           historyStart,
           historyEnd,
           middlePoint
