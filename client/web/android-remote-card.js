@@ -2713,6 +2713,7 @@ class AndroidRemoteCard extends HTMLElement {
         "id": sensorId,
         "entity_id": sensorConfig['entity'],
         "label": sensorConfig['label'],
+        "icon_url": sensorConfig['icon_url'],
         "line_color": sensorConfig['line_color'],
         "middle_point": sensorConfig['middle_point'],
         "area_color": sensorConfig['area_color'],
