@@ -38,6 +38,7 @@ class AndroidRemoteCard extends HTMLElement {
   _sideCellButtonBg = '#3a3a3a';
   _cellButtonActiveBg = '#4a4a4a';
   _cellButtonPressBg = '#6a6a6a';
+  _sensorIconFg = '#44739e';
   _sensorChartFg = '#ff9800';
   _sensorChartBg = '#ff980021';
   _sensorMiddlePoint = '0.35'
@@ -157,6 +158,9 @@ class AndroidRemoteCard extends HTMLElement {
   }
   getSensorIconGap(sensor) {
     return sensor?.["icon_gap"];
+  }
+  getSensorIconColor(sensor) {
+    return sensor?.["icon_color"];
   }
   getSensorLineColor(sensor) {
     return sensor?.["line_color"];
@@ -614,6 +618,7 @@ class AndroidRemoteCard extends HTMLElement {
         --cell-button-locked-active-bg: #3399ff; /* blue */
         --cell-button-locked-press-bg: #80bfff; /* lighter blue */
         --cell-sensor-on-fg: #ffc107;
+        --cell-sensor-icon-fg: ${this._sensorIconFg};
         --cell-sensor-chart-fg: ${this._sensorChartFg};
         --cell-sensor-chart-bg: ${this._sensorChartBg};
         --cell-sensor-chart-height: 55%;
@@ -1077,7 +1082,7 @@ class AndroidRemoteCard extends HTMLElement {
         display: block;
         width: 100%;
         height: 100%;
-        fill: var(--side-cell-button-fg);
+        fill: var(--cell-sensor-icon-fg);
         stroke: none;
       }
       .sensor-icon:empty {
@@ -2145,8 +2150,10 @@ class AndroidRemoteCard extends HTMLElement {
         const sensorIconUrl = this.getSensorIconUrl(currentSensor);
         const sensorIconHtml = sensorIconUrl ? this.getCellImageHtml(sensorIconUrl) : '';
         const sensorIconGap = this.getSensorIconGap(currentSensor);
+        const sensoriconColor = this.getSensorIconColor(currentSensor) ?? this._sensorIconFg;
         sensorValueIcon.innerHTML = sensorIconHtml;
         sensorValueIcon.style.margin = sensorIconGap;
+        sensorValueIcon.style.fill = sensoriconColor;
       }
 
       if (sensorValueNumber) {
@@ -2721,6 +2728,7 @@ class AndroidRemoteCard extends HTMLElement {
         "label": sensorConfig['label'],
         "icon_url": sensorConfig['icon_url'],
         "icon_gap": sensorConfig['icon_gap'],
+        "icon_color": sensorConfig['icon_color'],
         "line_color": sensorConfig['line_color'],
         "middle_point": sensorConfig['middle_point'],
         "area_color": sensorConfig['area_color'],
