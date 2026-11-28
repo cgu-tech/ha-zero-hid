@@ -1072,12 +1072,13 @@ class AndroidRemoteCard extends HTMLElement {
         height: 0.85em;
         flex: 0 0 auto;
         line-height: 1;
-        color: var(--cell-button-fg);
       }
       .sensor-icon svg {
         display: block;
         width: 100%;
         height: 100%;
+        fill: var(--side-cell-button-fg);
+        stroke: var(--side-cell-button-fg);
       }
       .sensor-icon:empty {
         display: none;
@@ -2145,7 +2146,7 @@ class AndroidRemoteCard extends HTMLElement {
         const sensorIconHtml = sensorIconUrl ? this.getCellImageHtml(sensorIconUrl) : '';
         const sensorIconGap = this.getSensorIconGap(currentSensor);
         sensorValueIcon.innerHTML = sensorIconHtml;
-        sensorValueIcon.style.padding = sensorIconGap;
+        sensorValueIcon.style.margin = sensorIconGap;
       }
 
       if (sensorValueNumber) {
