@@ -2150,12 +2150,14 @@ class AndroidRemoteCard extends HTMLElement {
         const sensorIconUrl = this.getSensorIconUrl(currentSensor);
         const sensorIconHtml = sensorIconUrl ? this.getCellImageHtml(sensorIconUrl) : '';
         const sensorIconGap = this.getSensorIconGap(currentSensor);
-        const sensorIconColor = this.getSensorIconColor(currentSensor) ?? this._sensorIconFg;
         sensorValueIcon.innerHTML = sensorIconHtml;
         sensorValueIcon.style.margin = sensorIconGap;
 
         const svg = sensorValueIcon.querySelector('svg');
-        svg.style.fill = sensorIconColor;
+        if (svg) {
+            const sensorIconColor = this.getSensorIconColor(currentSensor) ?? this._sensorIconFg;
+            svg.style.fill = sensorIconColor;
+        }
       }
 
       if (sensorValueNumber) {
