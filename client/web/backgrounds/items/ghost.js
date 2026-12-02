@@ -1,4 +1,5 @@
-export function createGhost(color, opacity, scale) {
+export function createGhost(colors, opacity, scale) {
+  const color = colors.length >= 0 ? colors[0] : '#dddddd';
   const ghost = document.createElementNS("http://www.w3.org/2000/svg", "g");
 
   // Create the spider path

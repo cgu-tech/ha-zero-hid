@@ -1,4 +1,6 @@
-export function createHeart(color, opacity, scale) {
+export function createHeart(colors, opacity, scale) {
+  const color = colors.length >= 0 ? colors[0] : '#c32a0b';
+
   const heart = document.createElementNS("http://www.w3.org/2000/svg", "g");
 
   const path = document.createElementNS("http://www.w3.org/2000/svg", "path");

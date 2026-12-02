@@ -1,4 +1,5 @@
-export function createLeave(color, opacity, scale) {
+export function createLeave(colors, opacity, scale) {
+  const color = colors.length >= 0 ? colors[0] : '#a0522d';
   const leave = document.createElementNS("http://www.w3.org/2000/svg", "g");
 
   const path = document.createElementNS("http://www.w3.org/2000/svg", "path");

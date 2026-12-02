@@ -1,4 +1,5 @@
-export function createStarFive(color, opacity, scale) {
+export function createStarFive(colors, opacity, scale) {
+  const color = colors.length >= 0 ? colors[0] : '#ffe37d';
   const star = document.createElementNS("http://www.w3.org/2000/svg", "g");
 
   const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
@@ -18,7 +19,7 @@ export function createStarFive(color, opacity, scale) {
    C 1.7 5.2512 1.5944 5.1561 1.5813 5.0671 C 1.5699 4.9898 1.5953 4.9116 1.65 4.8557 
    C 1.7129 4.7914 1.8543 4.7765 2.137 4.7467 L 4.3892 4.509 C 4.4728 4.5002 4.5146 4.4957 4.5507 4.4796 
    C 4.5827 4.4654 4.6113 4.4446 4.6347 4.4186 C 4.6612 4.3892 4.6783 4.3508 4.7125 4.274 L 5.6345 2.2056 Z`);
-  path.setAttribute("fill", color);
+  path.setAttribute("fill", colors);
   path.setAttribute("opacity", opacity);
   path.setAttribute("transform", `scale(${scale})`);
 

@@ -599,6 +599,43 @@ export class AnimatedBackground extends HTMLElement {
     return colors[Math.floor(Math.random() * colors.length)];
   }
 
+  ensureArray(value) {
+    if (value === undefined) return [];
+    if (value === null) return [];
+    return Array.isArray(value) ? value : [value];
+  }
+
+  isNestedArray(value) {
+    return Array.isArray(value) && value.some(Array.isArray);
+  }
+
+  flattenArray(value) {
+    if (value === undefined) return value;
+    if (value === null) return value;
+    const arr = Array.isArray(value) ? value : [value];
+    return arr.flat(Infinity);
+  }
+
+  getInternalRandomColors(colors) {
+    const colorsArray = this.ensureArray(colors);
+    const colorsResult = [];
+    if (this.isNestedArray(colorsArray)) {
+      // Nested array with as much as needed colors levels to be randomly picked from
+      for (const nestedColors of colorsArray) {
+        colorsResult.push(this.getInternalRandomColors(nestedColors));
+      }
+    } else {
+      // Flat array : retrieve random color from this array
+      colorsResult.push(this.getRandomColor(colorsArray));
+    }
+    return colorsResult;
+  }
+
+  getRandomColors(colors) {
+    const colorsResult = this.getInternalRandomColors(colors);
+    return this.flattenArray(colorsResult);
+  }
+
   capitalizeFirst(str) {
     return str ? str.charAt(0).toUpperCase() + str.slice(1).toLowerCase() : null;
   }
@@ -606,7 +643,7 @@ export class AnimatedBackground extends HTMLElement {
   createItem(name, colors, opacities, scales) {
     const nameParts = name ? name.split('-') : [];
     const functionName = `create${nameParts.map(namePart => this.capitalizeFirst(namePart)).join('')}`;
-    return items[functionName]?.(this.getRandomColor(colors), this.getBoundRandom(opacities[0], opacities[1]), this.getBoundRandom(scales[0], scales[1]));
+    return items[functionName]?.(this.getRandomColors(colors), this.getBoundRandom(opacities[0], opacities[1]), this.getBoundRandom(scales[0], scales[1]));
   }
 
   createAnimated(group) {

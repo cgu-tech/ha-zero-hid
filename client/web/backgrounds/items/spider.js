@@ -1,4 +1,5 @@
-export function createSpider(color, opacity, scale) {
+export function createSpider(colors, opacity, scale) {
+  const color = colors.length >= 0 ? colors[0] : '#000000';
   const spider = document.createElementNS("http://www.w3.org/2000/svg", "g");
 
   // Create the spider path

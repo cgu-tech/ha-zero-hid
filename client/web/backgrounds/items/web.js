@@ -1,11 +1,12 @@
-export function createWeb(color, opacity, scale) {
+export function createWeb(colors, opacity, scale) {
+  const color = colors.length >= 0 ? colors[0] : '#636363';
   const web = document.createElementNS("http://www.w3.org/2000/svg", "g");
 
   const webGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
   webGroup.setAttribute("fill", "transparent");
   webGroup.setAttribute("stroke-width", "1");
   webGroup.setAttribute("stroke-linejoin", "round");
-  webGroup.setAttribute("stroke", color);
+  webGroup.setAttribute("stroke", colors);
   webGroup.setAttribute("opacity", opacity);
   webGroup.setAttribute("transform", `scale(${scale})`);
 

@@ -1,4 +1,5 @@
-export function createStarFour(color, opacity, scale) {
+export function createStarFour(colors, opacity, scale) {
+  const color = colors.length >= 0 ? colors[0] : '#f5d56c';
   const star = document.createElementNS("http://www.w3.org/2000/svg", "g");
 
   const path = document.createElementNS("http://www.w3.org/2000/svg", "path");

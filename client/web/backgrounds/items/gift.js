@@ -1,4 +1,5 @@
-export function createGift(color, opacity, scale) {
+export function createGift(colors, opacity, scale) {
+  const color = colors.length >= 0 ? colors[0] : '#b33d32';
   const gift = document.createElementNS("http://www.w3.org/2000/svg", "g");
 
   const giftGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
