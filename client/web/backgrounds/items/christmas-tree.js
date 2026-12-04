@@ -9,10 +9,10 @@ export function createChristmasTree(colors, opacity, scale) {
   const colorOrnament5 = colors.length >= 7 ? colors[7] : '#b02525';
   const colorOrnament6 = colors.length >= 8 ? colors[8] : '#f2cc11';
 
+  const container = document.createElementNS("http://www.w3.org/2000/svg", "g");
   const tree = document.createElementNS("http://www.w3.org/2000/svg", "g");
   tree.setAttribute("opacity", opacity);
   tree.setAttribute("transform", `scale(${scale})`);
-
   tree.innerHTML = `
     <!-- star -->
     <polygon fill="${colorStar}" points="11.2349856,3.092 12.6218856,1.8699 10.7815856,1.6963 10.0478856,0 9.3141856,1.6963 7.4738856,1.8699 8.8601856,3.092 8.4567856,4.8956 10.0478856,3.9546 11.6383856,4.8956" />
@@ -31,5 +31,6 @@ export function createChristmasTree(colors, opacity, scale) {
     <path fill="${colorOrnament5}" d="m 9.7556856,19.984 c -0.5295,0 -0.9588,-0.4293 -0.9588,-0.9588 0,-0.5295 0.4293,-0.9588 0.9588,-0.9588 0.5295004,0 0.9588004,0.4293 0.9588004,0.9588 0,0.5296 -0.4293,0.9588 -0.9588004,0.9588 z" />
     <path fill="${colorOrnament6}" d="m 14.338186,20.463 c -0.6473,0 -1.1721,-0.5249 -1.1721,-1.1721 0,-0.6479 0.5249,-1.1724 1.1721,-1.1724 0.6475,0 1.1724,0.5245 1.1724,1.1724 -10e-5,0.6473 -0.5249,1.1721 -1.1724,1.1721 z" />
   `;
-  return tree;
+  container.appendChild(tree);
+  return container;
 }

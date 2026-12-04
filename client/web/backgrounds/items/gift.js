@@ -6,7 +6,6 @@ export function createGift(colors, opacity, scale) {
   const gift = document.createElementNS("http://www.w3.org/2000/svg", "g");
   gift.setAttribute("opacity", opacity);
   gift.setAttribute("transform", `scale(${scale})`);
-
   gift.innerHTML = `
     <!-- Ribbon bow -->
     <path fill="${colorRibbon}" d="M 8.5175781,9.3203125 V 13.773438 H 0 v 1.457031 h 8.5175781 v 10.36914 H 0 v 0.04883 H 18.517578 V 9.3203125 h -0.002 V 13.773438 H 9.9980469 V 9.3203125 Z m 1.4804688,5.9101565 h 8.5175781 v 10.36914 H 9.9980469 Z" />
@@ -17,7 +16,6 @@ export function createGift(colors, opacity, scale) {
     <!-- wrap -->
     <path fill="${colorWrap}" d="M 2.3e-7,15.230839 H 8.5174506 v 10.36915 H 2.3e-7 Z m 9.99849967,0 H 18.5155 v 10.369 H 9.9984999 Z M 0,9.3209438 H 8.5170002 V 13.773714 H 0 Z m 9.9980001,0 H 18.515 V 13.773714 H 9.9980001 Z" />
   `;
-  
   container.appendChild(gift);
   return container;
 }
