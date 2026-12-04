@@ -1,4 +1,4 @@
-export function createPumkin(color, opacity, scale) {
+export function createPumkin(colors, opacity, scale) {
   const color = colors.length >= 0 ? colors[0] : '#de8612';
   const pumkin = document.createElementNS("http://www.w3.org/2000/svg", "g");
 
