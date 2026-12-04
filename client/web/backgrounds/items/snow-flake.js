@@ -1,5 +1,5 @@
 export function createSnowFlake(colors, opacity, scale) {
-  const color      = colors.length >= 0 ? colors[0] : '#ffffff';
+  const color      = (colors.length >= 0 ? colors[0] : null) ?? '#ffffff';
 
   const container = document.createElementNS("http://www.w3.org/2000/svg", "g");
   const snowFlake = document.createElementNS("http://www.w3.org/2000/svg", "g");

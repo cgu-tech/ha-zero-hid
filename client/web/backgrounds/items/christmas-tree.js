@@ -1,13 +1,13 @@
 export function createChristmasTree(colors, opacity, scale) {
-  const colorStar      = colors.length >= 0 ? colors[0] : '#ffe814';
-  const colorLeaves    = colors.length >= 1 ? colors[1] : '#377d37';
-  const colorStump     = colors.length >= 2 ? colors[2] : '#573a1d';
-  const colorOrnament1 = colors.length >= 3 ? colors[3] : '#b02525';
-  const colorOrnament2 = colors.length >= 4 ? colors[4] : '#ff8412';
-  const colorOrnament3 = colors.length >= 5 ? colors[5] : '#1038cc';
-  const colorOrnament4 = colors.length >= 6 ? colors[6] : '#f2cc11';
-  const colorOrnament5 = colors.length >= 7 ? colors[7] : '#b02525';
-  const colorOrnament6 = colors.length >= 8 ? colors[8] : '#f2cc11';
+  const colorStar      = (colors.length >= 0 ? colors[0] : null) ?? '#ffe814';
+  const colorLeaves    = (colors.length >= 1 ? colors[1] : null) ?? '#377d37';
+  const colorStump     = (colors.length >= 2 ? colors[2] : null) ?? '#573a1d';
+  const colorOrnament1 = (colors.length >= 3 ? colors[3] : null) ?? '#b02525';
+  const colorOrnament2 = (colors.length >= 4 ? colors[4] : null) ?? '#ff8412';
+  const colorOrnament3 = (colors.length >= 5 ? colors[5] : null) ?? '#1038cc';
+  const colorOrnament4 = (colors.length >= 6 ? colors[6] : null) ?? '#f2cc11';
+  const colorOrnament5 = (colors.length >= 7 ? colors[7] : null) ?? '#b02525';
+  const colorOrnament6 = (colors.length >= 8 ? colors[8] : null) ?? '#f2cc11';
 
   const container = document.createElementNS("http://www.w3.org/2000/svg", "g");
   const tree = document.createElementNS("http://www.w3.org/2000/svg", "g");

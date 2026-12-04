@@ -1,6 +1,6 @@
 export function createGift(colors, opacity, scale) {
-  const colorRibbon    = colors.length >= 0 ? colors[0] : '#ffe617';
-  const colorWrap      = colors.length >= 1 ? colors[1] : '#d92323';
+  const colorRibbon    = (colors.length >= 0 ? colors[0] : null) ?? '#ffe617';
+  const colorWrap      = (colors.length >= 1 ? colors[1] : null) ?? '#d92323';
 
   const container = document.createElementNS("http://www.w3.org/2000/svg", "g");
   const gift = document.createElementNS("http://www.w3.org/2000/svg", "g");
